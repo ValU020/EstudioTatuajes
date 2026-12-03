@@ -1,4 +1,4 @@
-# 🖋️ Estudio de Tatuajes
+# Estudio de Tatuajes
 
 Sistema para gestionar **tatuadores, clientes y citas** de un estudio de tatuajes. Está formado por dos partes:
 
