@@ -50,7 +50,7 @@ mi-proyecto/
 │   │   │   └── ConsolaView.java
 │   │   └── Main.java
 │   └── pom.xml                   # Configuración y dependencias Maven
-├── docs/                         # Diagramas de modelo de datos y clases UML
+├── diagrama/                         # Diagramas de modelo de datos y clases UML
 │   ├── modelo-datos.png
 │   └── diagrama-clases.png
 └── .gitignore
