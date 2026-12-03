@@ -1,0 +1,13 @@
+# Python
+api/.venv/
+__pycache__/
+*.pyc
+*.db
+
+# Java / Maven
+cliente/target/
+
+# IDEs
+.idea/
+.vscode/
+*.iml
