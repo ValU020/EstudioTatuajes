@@ -7,13 +7,20 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 /**
  * Representa una cita de tatuaje (espejo del modelo Cita de la API).
  * Está relacionada con un Tatuador y un Cliente mediante sus ids.
+ * El estado (Pendiente / Completada) lo calcula la API; el cliente nunca lo envía.
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
-@JsonInclude(JsonInclude.Include.NON_NULL)
+@JsonInclude(JsonInclude.Include.NON_NULL) // los campos null (hora, estado...) no se envían
 public class Cita {
 
     private Integer id;
     private String fecha;
+
+    /** Formato HH:MM. Null significa que la cita ocupa todo el día. */
+    private String hora;
+
+    @JsonProperty("todo_el_dia") // lo calcula la API: true cuando no hay hora
+    private Boolean todoElDia;
 
     @JsonProperty("zona_cuerpo")
     private String zonaCuerpo;
@@ -21,6 +28,7 @@ public class Cita {
     @JsonProperty("tamano_cm")
     private int tamanoCm;
 
+    /** Solo lectura: la API lo calcula al consultar (Pendiente o Completada). */
     private String estado;
 
     @JsonProperty("tatuador_id") // llave foránea hacia Tatuador
@@ -34,20 +42,20 @@ public class Cita {
     }
 
     /**
-     * Constructor para crear una cita nueva (sin id).
+     * Constructor para crear o reagendar una cita (sin id ni estado).
      *
-     * @param fecha      fecha de la cita (ej. 2026-12-05)
+     * @param fecha      fecha de la cita (AAAA-MM-DD, no anterior a hoy)
+     * @param hora       hora HH:MM, o null si es una cita de todo el día
      * @param zonaCuerpo zona del cuerpo a tatuar
      * @param tamanoCm   tamaño del tatuaje en centímetros
-     * @param estado     reservada, completada o cancelada
      * @param tatuadorId id del tatuador asignado
      * @param clienteId  id del cliente
      */
-    public Cita(String fecha, String zonaCuerpo, int tamanoCm, String estado, int tatuadorId, int clienteId) {
+    public Cita(String fecha, String hora, String zonaCuerpo, int tamanoCm, int tatuadorId, int clienteId) {
         this.fecha = fecha;
+        this.hora = hora;
         this.zonaCuerpo = zonaCuerpo;
         this.tamanoCm = tamanoCm;
-        this.estado = estado;
         this.tatuadorId = tatuadorId;
         this.clienteId = clienteId;
     }
@@ -64,6 +72,18 @@ public class Cita {
     /** @param fecha fecha de la cita */
     public void setFecha(String fecha) { this.fecha = fecha; }
 
+    /** @return hora HH:MM, o null si es de todo el día */
+    public String getHora() { return hora; }
+
+    /** @param hora hora HH:MM, o null para todo el día */
+    public void setHora(String hora) { this.hora = hora; }
+
+    /** @return true si la cita ocupa todo el día */
+    public Boolean getTodoElDia() { return todoElDia; }
+
+    /** @param todoElDia indica si la cita ocupa todo el día */
+    public void setTodoElDia(Boolean todoElDia) { this.todoElDia = todoElDia; }
+
     /** @return zona del cuerpo */
     public String getZonaCuerpo() { return zonaCuerpo; }
 
@@ -76,10 +96,10 @@ public class Cita {
     /** @param tamanoCm tamaño en centímetros */
     public void setTamanoCm(int tamanoCm) { this.tamanoCm = tamanoCm; }
 
-    /** @return estado de la cita */
+    /** @return estado calculado por la API (Pendiente o Completada) */
     public String getEstado() { return estado; }
 
-    /** @param estado estado de la cita */
+    /** @param estado estado calculado por la API */
     public void setEstado(String estado) { this.estado = estado; }
 
     /** @return id del tatuador asignado */
@@ -94,10 +114,11 @@ public class Cita {
     /** @param clienteId id del cliente */
     public void setClienteId(int clienteId) { this.clienteId = clienteId; }
 
-    /** @return texto legible para mostrar en consola */
+    /** @return texto legible para mostrar en consola ("Todo el día" si no hay hora) */
     @Override
     public String toString() {
-        return String.format("[%d] %s | Zona: %s | %d cm | Estado: %s | Tatuador #%d | Cliente #%d",
-                id, fecha, zonaCuerpo, tamanoCm, estado, tatuadorId, clienteId);
+        String momento = Boolean.TRUE.equals(todoElDia) || hora == null ? "Todo el día" : hora;
+        return String.format("[%d] %s %s | Zona: %s | %d cm | Estado: %s | Tatuador #%d | Cliente #%d",
+                id, fecha, momento, zonaCuerpo, tamanoCm, estado, tatuadorId, clienteId);
     }
 }

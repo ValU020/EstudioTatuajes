@@ -117,7 +117,9 @@ public class ApiClient {
                 for (JsonNode error : detail) {
                     JsonNode loc = error.get("loc");
                     String campo = (loc != null && loc.size() > 0) ? loc.get(loc.size() - 1).asText() : "dato";
-                    mensajes.add(campo + ": " + error.path("msg").asText());
+                    // Pydantic antepone "Value error, " a los mensajes de nuestras validaciones: se quita
+                    String msg = error.path("msg").asText().replaceFirst("^Value error, ", "");
+                    mensajes.add(campo + ": " + msg);
                 }
                 return "Datos inválidos -> " + String.join("; ", mensajes);
             }

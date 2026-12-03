@@ -1,6 +1,4 @@
 """
-Punto de entrada de la API.
-
 Ejecutar desde la carpeta api/ con:   fastapi dev app/main.py
 Documentación Swagger automática en:  http://127.0.0.1:8000/docs
 """

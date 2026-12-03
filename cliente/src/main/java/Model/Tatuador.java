@@ -7,6 +7,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 /**
  * Representa un tatuador del estudio (espejo del modelo Tatuador de la API).
  * Las anotaciones de Jackson indican cómo se convierte a/desde JSON.
+ * Su disponibilidad ya no es un campo: se consulta por fecha y hora según sus citas.
  */
 @JsonIgnoreProperties(ignoreUnknown = true) // ignora campos JSON que no existan aquí
 @JsonInclude(JsonInclude.Include.NON_NULL)  // no envía el id cuando es null (al crear)
@@ -19,7 +20,8 @@ public class Tatuador {
     @JsonProperty("tarifa_hora") // en JSON se llama tarifa_hora (snake_case)
     private double tarifaHora;
 
-    private boolean disponible;
+    private String telefono;
+    private String correo;
 
     /** Constructor vacío (obligatorio para que Jackson pueda crear el objeto). */
     public Tatuador() {
@@ -28,16 +30,18 @@ public class Tatuador {
     /**
      * Constructor para crear un tatuador nuevo (sin id, lo asigna la API).
      *
-     * @param nombre       nombre del tatuador
+     * @param nombre       nombre del tatuador (solo letras y espacios)
      * @param especialidad estilo en el que se especializa
      * @param tarifaHora   precio por hora
-     * @param disponible   si tiene la agenda disponible
+     * @param telefono     teléfono (solo dígitos, 7 a 15)
+     * @param correo       correo electrónico
      */
-    public Tatuador(String nombre, String especialidad, double tarifaHora, boolean disponible) {
+    public Tatuador(String nombre, String especialidad, double tarifaHora, String telefono, String correo) {
         this.nombre = nombre;
         this.especialidad = especialidad;
         this.tarifaHora = tarifaHora;
-        this.disponible = disponible;
+        this.telefono = telefono;
+        this.correo = correo;
     }
 
     /** @return id asignado por la API (null si aún no se ha guardado) */
@@ -64,16 +68,22 @@ public class Tatuador {
     /** @param tarifaHora tarifa por hora */
     public void setTarifaHora(double tarifaHora) { this.tarifaHora = tarifaHora; }
 
-    /** @return true si el tatuador está disponible */
-    public boolean isDisponible() { return disponible; }
+    /** @return teléfono del tatuador */
+    public String getTelefono() { return telefono; }
 
-    /** @param disponible disponibilidad del tatuador */
-    public void setDisponible(boolean disponible) { this.disponible = disponible; }
+    /** @param telefono teléfono del tatuador */
+    public void setTelefono(String telefono) { this.telefono = telefono; }
+
+    /** @return correo del tatuador */
+    public String getCorreo() { return correo; }
+
+    /** @param correo correo del tatuador */
+    public void setCorreo(String correo) { this.correo = correo; }
 
     /** @return texto legible para mostrar en consola */
     @Override
     public String toString() {
-        return String.format("[%d] %s | %s | $%.2f/hora | %s",
-                id, nombre, especialidad, tarifaHora, disponible ? "Disponible" : "No disponible");
+        return String.format("[%d] %s | %s | $%.2f/hora | Tel: %s | %s",
+                id, nombre, especialidad, tarifaHora, telefono, correo);
     }
 }
